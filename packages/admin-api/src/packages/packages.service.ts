@@ -1,16 +1,22 @@
 import { Injectable, Inject, NotFoundException, ConflictException } from '@nestjs/common';
 import { StorageService, PackageInfo, PackageVersion } from '@npm-private/storage';
+import { MaintainerWithUser } from '../types';
+
+interface PackageListResponse {
+  packages: PackageInfo[];
+  total: number;
+}
 
 @Injectable()
 export class PackagesService {
-  constructor(@Inject('STORAGE_SERVICE') private storage: StorageService) {}
+  constructor(@Inject('STORAGE_SERVICE') private readonly storage: StorageService) {}
 
-  findAll(page = 1, pageSize = 20, keyword?: string) {
+  findAll(page = 1, pageSize = 20, keyword?: string): PackageListResponse {
     return this.storage.getPackages().listPackages(page, pageSize, keyword);
   }
 
   findOne(name: string): PackageInfo {
-    const pkg = this.storage.getPackages().getPackage(name);
+    const pkg: PackageInfo | null = this.storage.getPackages().getPackage(name);
     if (!pkg) {
       throw new NotFoundException('Package not found');
     }
@@ -18,12 +24,12 @@ export class PackagesService {
   }
 
   create(name: string, description?: string, isPrivate = true): PackageInfo {
-    const existing = this.storage.getPackages().getPackage(name);
+    const existing: PackageInfo | null = this.storage.getPackages().getPackage(name);
     if (existing) {
       throw new ConflictException('Package already exists');
     }
 
-    const pkg = this.storage.getPackages().createPackage(name, description, isPrivate);
+    const pkg: PackageInfo = this.storage.getPackages().createPackage(name, description, isPrivate);
     
     this.storage.getAuditLogs().log({
       action: 'package_created',
@@ -35,7 +41,7 @@ export class PackagesService {
   }
 
   update(name: string, updates: Partial<Pick<PackageInfo, 'description' | 'isPrivate'>>): PackageInfo {
-    const pkg = this.storage.getPackages().updatePackage(name, updates);
+    const pkg: PackageInfo | null = this.storage.getPackages().updatePackage(name, updates);
     if (!pkg) {
       throw new NotFoundException('Package not found');
     }
@@ -50,7 +56,7 @@ export class PackagesService {
   }
 
   remove(name: string): void {
-    const pkg = this.storage.getPackages().getPackage(name);
+    const pkg: PackageInfo | null = this.storage.getPackages().getPackage(name);
     if (!pkg) {
       throw new NotFoundException('Package not found');
     }
@@ -64,7 +70,7 @@ export class PackagesService {
   }
 
   getVersions(name: string): PackageVersion[] {
-    const pkg = this.storage.getPackages().getPackage(name);
+    const pkg: PackageInfo | null = this.storage.getPackages().getPackage(name);
     if (!pkg) {
       throw new NotFoundException('Package not found');
     }
@@ -72,7 +78,7 @@ export class PackagesService {
   }
 
   getTags(name: string): Record<string, string> {
-    const pkg = this.storage.getPackages().getPackage(name);
+    const pkg: PackageInfo | null = this.storage.getPackages().getPackage(name);
     if (!pkg) {
       throw new NotFoundException('Package not found');
     }
@@ -80,7 +86,7 @@ export class PackagesService {
   }
 
   setTag(name: string, tag: string, version: string): void {
-    const pkg = this.storage.getPackages().getPackage(name);
+    const pkg: PackageInfo | null = this.storage.getPackages().getPackage(name);
     if (!pkg) {
       throw new NotFoundException('Package not found');
     }
@@ -96,7 +102,7 @@ export class PackagesService {
   }
 
   deleteTag(name: string, tag: string): void {
-    const pkg = this.storage.getPackages().getPackage(name);
+    const pkg: PackageInfo | null = this.storage.getPackages().getPackage(name);
     if (!pkg) {
       throw new NotFoundException('Package not found');
     }
@@ -110,8 +116,8 @@ export class PackagesService {
     });
   }
 
-  getMaintainers(name: string) {
-    const pkg = this.storage.getPackages().getPackage(name);
+  getMaintainers(name: string): MaintainerWithUser[] {
+    const pkg: PackageInfo | null = this.storage.getPackages().getPackage(name);
     if (!pkg) {
       throw new NotFoundException('Package not found');
     }
@@ -128,7 +134,7 @@ export class PackagesService {
   }
 
   addMaintainer(name: string, username: string, role = 'maintainer'): void {
-    const pkg = this.storage.getPackages().getPackage(name);
+    const pkg: PackageInfo | null = this.storage.getPackages().getPackage(name);
     if (!pkg) {
       throw new NotFoundException('Package not found');
     }
@@ -148,7 +154,7 @@ export class PackagesService {
   }
 
   removeMaintainer(name: string, username: string): void {
-    const pkg = this.storage.getPackages().getPackage(name);
+    const pkg: PackageInfo | null = this.storage.getPackages().getPackage(name);
     if (!pkg) {
       throw new NotFoundException('Package not found');
     }

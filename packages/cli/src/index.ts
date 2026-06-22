@@ -4,6 +4,10 @@ import { Command } from 'commander';
 import { execSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
+import * as inquirer from 'inquirer';
+import * as chalk from 'chalk';
+import * as ora from 'ora';
+import axios from 'axios';
 
 const program = new Command();
 
@@ -107,13 +111,8 @@ program
   .option('-p, --password <password>', '密码')
   .action(async (options) => {
     const config = getConfig();
-    
-    const inquirer = await import('inquirer');
-    const chalk = (await import('chalk')).default;
-    const ora = (await import('ora')).default;
-    const axios = (await import('axios')).default;
-    
-    const answers = await inquirer.default.prompt([
+
+    const answers = await inquirer.prompt([
       {
         type: 'input',
         name: 'username',
@@ -127,31 +126,31 @@ program
         when: !options.password,
       },
     ]);
-    
+
     const username = options.username || answers.username;
     const password = options.password || answers.password;
-    
+
     const spinner = ora('正在登录...').start();
-    
+
     try {
       const response = await axios.post(`${config.adminUrl}/auth/login`, {
         username,
         password,
       });
-      
+
       config.token = response.data.accessToken;
       saveConfig(config);
-      
+
       const npmrc = readNpmrc();
       const registryHost = new URL(config.registryUrl).hostname;
       npmrc[`//${registryHost}/:_authToken`] = config.token;
       npmrc['registry'] = config.registryUrl + '/';
       writeNpmrc(npmrc);
-      
-      spinner.succeed(chalk.green('登录成功！'));
+
+      spinner.succeed(chalk.default.green('登录成功！'));
       console.log(`欢迎, ${username}！`);
     } catch (error: any) {
-      spinner.fail(chalk.red('登录失败'));
+      spinner.fail(chalk.default.red('登录失败'));
       console.error(error.response?.data?.message || error.message);
       process.exit(1);
     }
@@ -251,13 +250,12 @@ program
   .description('显示当前登录用户')
   .action(async () => {
     const config = getConfig();
-    const axios = (await import('axios')).default;
-    
+
     if (!config.token) {
       console.log('未登录');
       process.exit(0);
     }
-    
+
     try {
       const response = await axios.get(`${config.adminUrl}/auth/profile`, {
         headers: { Authorization: `Bearer ${config.token}` },

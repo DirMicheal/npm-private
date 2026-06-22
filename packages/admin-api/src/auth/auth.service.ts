@@ -1,16 +1,17 @@
 import { Injectable, Inject, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { StorageService } from '@npm-private/storage';
+import { StorageService, User } from '@npm-private/storage';
+import { LoginResponse } from '../types';
 
 @Injectable()
 export class AuthService {
   constructor(
-    @Inject('STORAGE_SERVICE') private storage: StorageService,
-    private jwtService: JwtService,
+    @Inject('STORAGE_SERVICE') private readonly storage: StorageService,
+    private readonly jwtService: JwtService,
   ) {}
 
-  async validateUser(username: string, password: string): Promise<any> {
-    const user = await this.storage.getUsers().verifyPassword(username, password);
+  async validateUser(username: string, password: string): Promise<User> {
+    const user: User | null = await this.storage.getUsers().verifyPassword(username, password);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
@@ -20,14 +21,14 @@ export class AuthService {
     return user;
   }
 
-  async login(user: any) {
+  async login(user: User): Promise<LoginResponse> {
     const payload = {
       username: user.username,
       sub: user.id,
       role: user.role,
     };
     
-    const accessToken = this.jwtService.sign(payload, {
+    const accessToken: string = this.jwtService.sign(payload, {
       expiresIn: process.env.JWT_EXPIRES_IN || '24h',
     });
     
@@ -49,13 +50,13 @@ export class AuthService {
     };
   }
 
-  async loginWithToken(token: string) {
+  async loginWithToken(token: string): Promise<LoginResponse> {
     const tokenData = this.storage.getTokens().validateToken(token);
     if (!tokenData) {
       throw new UnauthorizedException('Invalid token');
     }
 
-    const user = this.storage.getUsers().findById(tokenData.userId);
+    const user: User | null = this.storage.getUsers().findById(tokenData.userId);
     if (!user || !user.isActive) {
       throw new UnauthorizedException('User not found or disabled');
     }
@@ -66,7 +67,7 @@ export class AuthService {
       role: user.role,
     };
     
-    const accessToken = this.jwtService.sign(payload, {
+    const accessToken: string = this.jwtService.sign(payload, {
       expiresIn: process.env.JWT_EXPIRES_IN || '24h',
     });
 

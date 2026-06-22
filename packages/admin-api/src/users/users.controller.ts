@@ -4,8 +4,9 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard, Roles } from '../auth/roles.guard';
 import { IsString, IsEmail, IsOptional, IsEnum, IsInt, Min, Max } from 'class-validator';
 import { Type } from 'class-transformer';
+import { User, CreateUserInput, UpdateUserInput } from '@npm-private/storage';
 
-class CreateUserDto {
+class CreateUserDto implements CreateUserInput {
   @IsString()
   username: string;
 
@@ -21,7 +22,7 @@ class CreateUserDto {
   role?: 'admin' | 'user' | 'guest';
 }
 
-class UpdateUserDto {
+class UpdateUserDto implements UpdateUserInput {
   @IsOptional()
   @IsEmail()
   email?: string;
@@ -45,7 +46,7 @@ export class UsersController {
 
   @Post()
   @Roles('admin')
-  create(@Body() createUserDto: CreateUserDto) {
+  async create(@Body() createUserDto: CreateUserDto): Promise<User> {
     return this.usersService.create(createUserDto);
   }
 
@@ -54,25 +55,25 @@ export class UsersController {
   findAll(
     @Query('page') @Type(() => Number) @IsInt() @Min(1) page = 1,
     @Query('pageSize') @Type(() => Number) @IsInt() @Min(1) @Max(100) pageSize = 20,
-  ) {
+  ): { users: User[]; total: number } {
     return this.usersService.findAll(page, pageSize);
   }
 
   @Get(':id')
   @Roles('admin')
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id') id: string): User {
     return this.usersService.findOne(id);
   }
 
   @Patch(':id')
   @Roles('admin')
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+  async update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto): Promise<User> {
     return this.usersService.update(id, updateUserDto);
   }
 
   @Delete(':id')
   @Roles('admin')
-  remove(@Param('id') id: string) {
+  remove(@Param('id') id: string): void {
     return this.usersService.remove(id);
   }
 }

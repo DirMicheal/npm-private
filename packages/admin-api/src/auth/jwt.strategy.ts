@@ -1,11 +1,24 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy, ExtractJwt } from 'passport-jwt';
-import { StorageService } from '@npm-private/storage';
+import { StorageService, User } from '@npm-private/storage';
+
+interface JwtPayload {
+  sub: string;
+  username: string;
+  role: string;
+}
+
+interface ValidatedUser {
+  id: string;
+  username: string;
+  role: string;
+  email?: string;
+}
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(@Inject('STORAGE_SERVICE') private storage: StorageService) {
+  constructor(@Inject('STORAGE_SERVICE') private readonly storage: StorageService) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
@@ -13,8 +26,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: any) {
-    const user = this.storage.getUsers().findById(payload.sub);
+  async validate(payload: JwtPayload): Promise<ValidatedUser | null> {
+    const user: User | null = this.storage.getUsers().findById(payload.sub);
     if (!user || !user.isActive) {
       return null;
     }

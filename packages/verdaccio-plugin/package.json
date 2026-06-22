@@ -14,7 +14,7 @@
   "license": "MIT",
   "dependencies": {
     "@npm-private/storage": "workspace:*",
-    "@verdaccio/types": "^12.0.0",
+    "@verdaccio/types": "^10.8.0",
     "express": "^4.18.2",
     "http-errors": "^2.0.0"
   },
@@ -23,6 +23,6 @@
     "@types/express": "^4.17.21",
     "@types/http-errors": "^2.0.4",
     "typescript": "^5.3.0",
-    "verdaccio": "^5.29.0"
+    "verdaccio": "^5.27.0"
   }
 }
