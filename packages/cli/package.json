@@ -1,0 +1,30 @@
+{
+  "name": "@npm-private/cli",
+  "version": "1.0.0",
+  "description": "NPM 私有仓库 CLI 工具",
+  "bin": {
+    "npm-private": "./dist/index.js",
+    "npr": "./dist/index.js"
+  },
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "keywords": ["npm", "registry", "cli", "private"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^11.1.0",
+    "axios": "^1.6.2",
+    "inquirer": "^9.2.12",
+    "chalk": "^5.3.0",
+    "ora": "^7.0.1",
+    "conf": "^12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/inquirer": "^9.0.7",
+    "typescript": "^5.3.0"
+  }
+}

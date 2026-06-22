@@ -1,0 +1,23 @@
+{
+  "name": "npm-private-registry",
+  "version": "1.0.0",
+  "private": true,
+  "description": "私有 NPM 仓库管理系统",
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "start": "pnpm -r --parallel start",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "registry": "pnpm --filter @npm-private/verdaccio start",
+    "api": "pnpm --filter @npm-private/admin-api start:dev",
+    "web": "pnpm --filter @npm-private/admin-web dev"
+  },
+  "keywords": ["npm", "registry", "private", "verdaccio"],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "packageManager": "pnpm@9.0.0"
+}

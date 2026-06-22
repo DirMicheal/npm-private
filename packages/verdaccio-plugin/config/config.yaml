@@ -1,0 +1,53 @@
+storage: ./storage
+plugins:
+  - ./dist
+
+auth:
+  auth-plugin:
+    storagePath: ./data
+
+store:
+  storage-plugin:
+    storagePath: ./data
+    tarballsPath: ./data/tarballs
+
+uplinks:
+  npmjs:
+    url: https://registry.npmjs.org/
+    cache: false
+
+packages:
+  '@*/*':
+    access: $all
+    publish: $authenticated
+    unpublish: $authenticated
+    proxy: npmjs
+
+  '**':
+    access: $all
+    publish: $authenticated
+    unpublish: $authenticated
+    proxy: npmjs
+
+server:
+  keepAliveTimeout: 60
+
+middlewares:
+  audit:
+    enabled: true
+
+logs:
+  - { type: stdout, format: pretty, level: http }
+
+listen:
+  - 0.0.0.0:4873
+
+url_prefix: /
+
+web:
+  enable: true
+  title: NPM Private Registry
+  primary_color: '#4b5e40'
+  gravatar: true
+  sort_packages: asc
+  darkMode: false
